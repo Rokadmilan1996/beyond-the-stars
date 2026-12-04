@@ -205,6 +205,7 @@ STRICT RULES
 - {p['scenes']} scenes. Each scene: narration of 1-2 sentences (max 30 words). Build wonder: hook, the surprising facts with vivid comparisons, the strangest detail, an open question at the end.
 - For EVERY scene give:
   * "search": 2-4 words to find a REAL NASA image of exactly this in the NASA Image Library, e.g. "Jupiter Great Red Spot", "Saturn rings Cassini", "Pillars of Creation", "Apollo 11 lunar module".
+  * "clip": 1-3 simple English words for REAL stock video footage that fits the scene, e.g. "galaxy", "rocket launch", "earth from space", "sun surface", "night sky stars", "astronaut".
   * "image_prompt": a {p['aspect']} picture description for an AI image if no real picture is found. Never ask for text in the image.
   Every scene must show something different (the object, a close-up, a spacecraft, the surface, a comparison...).
 - Do NOT repeat these already-used topics: {used}
@@ -222,7 +223,7 @@ Return ONLY valid JSON in this exact shape:
   "thumb_text": "2-4 WORDS",
   "thumb_search": "...",
   "thumb_prompt": "...",
-  "scenes": [{{"text": "narration", "search": "...", "image_prompt": "..."}}]
+  "scenes": [{{"text": "narration", "search": "...", "clip": "...", "image_prompt": "..."}}]
 }}"""
     data = gemini(prompt)
     data = ensure_length(data, prompt, p)
@@ -1020,18 +1021,25 @@ def build(mode):
     for i, sc in enumerate(data["scenes"]):
         log(f"Scene {i + 1}/{len(data['scenes'])}")
         raw, img = WORK / f"raw{i:03d}.jpg", WORK / f"img{i:03d}.jpg"
-        if TEST_MODE:
+        moving = None
+        if not TEST_MODE and i % 2 == 1 and sc.get("clip"):      # every 2nd scene: real footage
+            moving = pixabay_video(sc["clip"], WORK / f"vid{i:03d}.mp4", used)
+        if moving:
+            kind = "video"
+        elif TEST_MODE:
             fake_image(raw, p["gen_w"], p["gen_h"], i)
             kind = "photo"
         else:
             kind = get_image(sc, raw, p, base_seed + i, used, data.get("topic", ""))
-        if kind:
+        if kind and kind != "video":
             try:
                 place_picture(raw, kind, W, H, img)
             except Exception as e:      # a broken picture file must not stop the video
                 log("  picture file broken:", e)
                 kind = False
-        if kind:
+        if kind == "video":
+            kinds.append(kind)
+        elif kind:
             last_good = img
             kinds.append(kind)
         elif last_good:
@@ -1048,7 +1056,18 @@ def build(mode):
         caps = caption_track(sc["text"], timings, dur, W, H, p, f"cap{i:03d}",
                              show_brand=(mode == "short" or i == 0))
         clip = WORK / f"clip{i:03d}.mp4"
-        scene_clip(img, caps, aud, clip, W, H, i, dur)
+        if moving:
+            try:
+                video_scene_clip(moving[0], moving[1], moving[2], caps, aud, clip, W, H, dur)
+            except Exception as e:      # a broken clip must not stop the video
+                log("  video clip failed, using a picture:", e)
+                moving = None
+        if not moving:
+            if not img.exists():
+                img = last_good if last_good else img
+                if not img.exists():
+                    title_card(img, W, H, data.get("topic") or data["title"])
+            scene_clip(img, caps, aud, clip, W, H, i, dur)
         clips.append(clip)
     log("Pictures used:", {k: kinds.count(k) for k in set(kinds)})
 
@@ -1091,6 +1110,77 @@ def build(mode):
     history.append(meta["topic"])
     save_history(history)
     log(f"DONE: {final} ({meta['seconds']} s)")
+
+
+# ----------------------------------------------------------------- real video clips (Pixabay)
+def pixabay_video(query, dst, avoid, min_secs=4):
+    """A real stock video clip (free Pixabay licence) whose tags match the search words.
+    Returns (path, width, height) or None."""
+    if not (PIXABAY_KEY and query):
+        return None
+    try:
+        r = requests.get("https://pixabay.com/api/videos/", timeout=40, params={
+            "key": PIXABAY_KEY, "q": query[:100], "safesearch": "true", "per_page": 20,
+            "order": "popular"})
+        hits = r.json().get("hits", [])
+    except Exception as e:
+        log("  pixabay video error", e)
+        return None
+    want = _keywords(query)
+    for h in hits:
+        vid_id = h.get("id")
+        if vid_id in avoid or h.get("duration", 0) < min_secs:
+            continue
+        if want and not (want & _keywords(h.get("tags", ""))):
+            continue
+        vids = h.get("videos", {})
+        pick = None
+        for size in ("large", "medium"):
+            v = vids.get(size) or {}
+            if v.get("url") and v.get("width", 0) >= 960 and v.get("size", 0) < 60_000_000:
+                pick = v
+                break
+        if not pick:
+            continue
+        try:
+            data = requests.get(pick["url"], timeout=120).content
+            if len(data) < 100_000:
+                continue
+            dst.write_bytes(data)
+            w, h_ = pick["width"], pick["height"]
+        except Exception:
+            continue
+        avoid.add(vid_id)
+        log(f"  video clip for '{query}': {h.get('tags', '')[:60]}")
+        return dst, w, h_
+    return None
+
+
+def video_scene_clip(video, vw, vh, caps, audio, dst, W, H, dur):
+    """Scene with a moving clip. Wide clips in a vertical video are shown big, full width,
+    over a blurred copy of themselves (nothing important is cut off)."""
+    if H > W and vw > vh:
+        vf = (f"[0:v]fps={FPS},split=2[a][b];"
+              f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+              f"boxblur=20:2,eq=brightness=-0.12[bg];"
+              f"[b]scale={W}:-2,setsar=1[fg];"
+              f"[bg][fg]overlay=x=(W-w)/2:y=H*0.40-h/2,setsar=1[v0];")
+    else:
+        vf = (f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,"
+              f"crop={W}:{H},setsar=1[v0];")
+    inputs = ["-stream_loop", "-1", "-i", str(video), "-i", str(audio)]
+    last = "v0"
+    for k, (png, s, e) in enumerate(caps):
+        inputs += ["-i", str(png)]
+        vf += (f"[{last}][{k + 2}:v]overlay=0:0:format=auto:"
+               f"enable='between(t,{s:.3f},{e:.3f})'[v{k + 1}];")
+        last = f"v{k + 1}"
+    vf += f"[{last}]format=yuv420p[v];[1:a]apad=pad_dur=0.12,aresample=44100[a]"
+    run(["ffmpeg", "-y", *inputs,
+         "-filter_complex", vf, "-map", "[v]", "-map", "[a]",
+         "-t", f"{dur:.3f}", "-r", str(FPS),
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "192k", "-ac", "2", str(dst)])
 
 
 # ----------------------------------------------------------------- background music
