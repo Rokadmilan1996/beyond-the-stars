@@ -1134,7 +1134,7 @@ def pixabay_video(query, dst, avoid, min_secs=4):
         have = _keywords(h.get("tags", ""))
         if want and not (want & have):
             continue
-        if {"ai", "generated"} <= have or have & {"cartoon", "toy", "logo", "clipart"}:
+        if have & {"generated", "cartoon", "toy", "logo", "clipart"}:
             continue   # no AI-generated or cartoon stock clips
         vids = h.get("videos", {})
         pick = None
