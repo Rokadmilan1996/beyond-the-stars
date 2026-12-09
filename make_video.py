@@ -314,6 +314,8 @@ Check this narration and title. Report a problem ONLY if you are confident it is
 Do not report claims that are correctly marked as hypotheses or estimates ("about", "scientists think").
 Do not report rounding ("about 1,300 Earths") as a problem.
 Do not report a problem if the text already says the correct thing.
+Always MAJOR: a hoax, myth or debunked story told as if it really happened; a wrong place or country;
+a wrong person; anything that is "actually" different from what the narration says.
 
 TITLE: {data.get('title', '')}
 NARRATION:
@@ -334,7 +336,13 @@ Return ONLY JSON: {{"problems": [{{"severity": "MAJOR" or "MINOR", "issue": "sho
             sev, issue = "MAJOR", str(x).strip()
         if not issue:
             continue
-        if sev.startswith("MAJOR"):
+        low = issue.lower()
+        serious = any(w in low for w in (
+            "hoax", "myth", "fabricat", "fictional", "invented", "not an actual", "never happened",
+            "not true", "false", "incorrect", "wrong", "inaccurate", "mistaken", "misattribut",
+            "actually", "not real", "no evidence", "urban legend", "debunked",
+            "but the text", "but the narration", "whereas", "frames it as", "claims that"))
+        if sev.startswith("MAJOR") or serious:       # the checker sometimes calls real errors "minor"
             major.append(issue)
         else:
             log("  fact-check note (minor, ignored):", issue[:160])
