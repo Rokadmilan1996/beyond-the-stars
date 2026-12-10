@@ -541,6 +541,11 @@ def nasa_image(query, path, avoid, topic=""):
     return False
 
 
+PX_BAD_TAGS = {"programming", "html", "javascript", "laptop", "smartphone", "selfie", "fashion",
+               "model", "business", "office", "website", "cartoon", "illustration", "render",
+               "eiffel", "toy", "logo"}
+
+
 def pixabay_image(query, path, avoid):
     if not (PIXABAY_KEY and query):
         return False
@@ -552,9 +557,15 @@ def pixabay_image(query, path, avoid):
     except Exception as e:
         log("  pixabay error", e)
         return False
+    want = _keywords(query)
     for h in hits:
         url = h.get("fullHDURL") or h.get("imageURL") or h.get("largeImageURL")
         if not url or url in avoid:
+            continue
+        # the photo's tags must really be about the search (no Eiffel Tower for an 'iron
+        # lockbox', no laptop code or modern people in a history/space story)
+        tags = _keywords(h.get("tags", ""))
+        if len(want & tags) < min(2, len(want)) or tags & PX_BAD_TAGS:
             continue
         try:
             img = requests.get(url, timeout=60)
