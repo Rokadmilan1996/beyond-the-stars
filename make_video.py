@@ -546,6 +546,13 @@ PX_BAD_TAGS = {"programming", "html", "javascript", "laptop", "smartphone", "sel
                "eiffel", "toy", "logo"}
 
 
+SPACE_TAGS = {"space", "planet", "planets", "galaxy", "star", "stars", "universe", "cosmos", "nebula",
+              "astronomy", "moon", "sun", "solar", "saturn", "jupiter", "mars", "venus", "mercury",
+              "neptune", "uranus", "pluto", "earth", "orbit", "rocket", "astronaut", "telescope",
+              "comet", "asteroid", "meteor", "eclipse", "night", "sky", "milky", "aurora", "nasa",
+              "satellite", "spacecraft", "cosmic", "stellar", "supernova", "rings"}
+
+
 def pixabay_image(query, path, avoid):
     if not (PIXABAY_KEY and query):
         return False
@@ -566,6 +573,8 @@ def pixabay_image(query, path, avoid):
         # lockbox', no laptop code or modern people in a history/space story)
         tags = _keywords(h.get("tags", ""))
         if len(want & tags) < min(2, len(want)) or tags & PX_BAD_TAGS:
+            continue
+        if not tags & SPACE_TAGS:       # a space channel: no escalators or swimming pools
             continue
         try:
             img = requests.get(url, timeout=60)
