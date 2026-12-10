@@ -68,8 +68,8 @@ FONT_PATHS = [
 ]
 
 PROFILES = {
-    "short": dict(W=1080, H=1920, gen_w=768, gen_h=1344, scenes="9 to 11",
-                  words="160 to 190", font=88, cap_y=0.81, chunk=3,
+    "short": dict(W=1080, H=1920, gen_w=768, gen_h=1344, scenes="8 to 10",
+                  words="120 to 150", font=88, cap_y=0.81, chunk=3,
                   aspect="vertical 9:16", ratio="9:16"),
     "long": dict(W=1920, H=1080, gen_w=1344, gen_h=768, scenes="45 to 55",
                  words="1100 to 1300", font=64, cap_y=0.84, chunk=4,
@@ -184,7 +184,7 @@ def _write_script(mode, history):
             "a star, a black hole, a galaxy or nebula, a space mission, an astronaut story, or a recent "
             "discovery. Pick something that makes people in the USA and UK say 'wow' (record-breaking "
             "sizes, extreme weather, strange worlds, famous NASA missions, mind-bending physics). "
-            "Scene 1 must be a scroll-stopping hook (max 12 words). Then explain with vivid, real, "
+            "FIRST 2 SECONDS (most viewers decide here): scene 1 is ONE punchy statement of max 10 words that names the subject and its single most shocking TRUE fact, e.g. 'One day on Venus is longer than its whole year.'. A statement, not a question; no setup, no 'Did you know'. Scene 2 immediately opens a question that only the last scenes answer. SHORT TITLE: max 50 characters before #Shorts, starts with the subject's name or 'This', one strong verb, a clear curiosity gap, e.g. 'Venus Has a Day Longer Than Its Year #Shorts'. Then explain with vivid, real, "
             "easy-to-picture comparisons (e.g. 'Earth would fit inside 1,300 times'). Last scene: a "
             "question for viewers, then 'Follow for more space!'"
         )
