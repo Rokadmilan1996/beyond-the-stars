@@ -1175,6 +1175,29 @@ def build(mode):
 
 
 # ----------------------------------------------------------------- real video clips (Pixabay)
+CLIP_BAD_TAGS = {"generated", "cartoon", "toy", "logo", "clipart", "green", "screen", "greenscreen",
+                 "chroma", "chromakey", "keying", "isolated", "transparent", "alpha", "matte"}
+
+
+def _is_greenscreen(path):
+    """True if a frame of the clip is mostly pure chroma-key green (a green-screen clip)."""
+    try:
+        for t in ("1", "3"):
+            raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", t, "-i", str(path),
+                                  "-frames:v", "1", "-vf", "scale=48:48", "-f", "rawvideo",
+                                  "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=60).stdout
+            n = len(raw) // 3
+            if not n:
+                continue
+            green = sum(1 for i in range(0, n * 3, 3)
+                        if raw[i + 1] > 150 and raw[i] < 110 and raw[i + 2] < 110)
+            if green / n > 0.2:
+                return True
+    except Exception:
+        return False
+    return False
+
+
 def pixabay_video(query, dst, avoid, min_secs=4):
     """A real stock video clip (free Pixabay licence) whose tags match the search words.
     Returns (path, width, height) or None."""
@@ -1194,10 +1217,12 @@ def pixabay_video(query, dst, avoid, min_secs=4):
         if vid_id in avoid or h.get("duration", 0) < min_secs:
             continue
         have = _keywords(h.get("tags", ""))
-        if want and not (want & have):
+        if want and len(want & have) < min(2, len(want)):
+            continue   # the clip must really be about the scene ('drilling rock' != a sunset)
+        if have & CLIP_BAD_TAGS:
+            continue   # no AI/cartoon clips, no green-screen clips
+        if not have & SPACE_TAGS:   # a space channel: only space clips
             continue
-        if have & {"generated", "cartoon", "toy", "logo", "clipart"}:
-            continue   # no AI-generated or cartoon stock clips
         vids = h.get("videos", {})
         pick = None
         for size in ("large", "medium"):
@@ -1214,6 +1239,9 @@ def pixabay_video(query, dst, avoid, min_secs=4):
             dst.write_bytes(data)
             w, h_ = pick["width"], pick["height"]
         except Exception:
+            continue
+        if _is_greenscreen(dst):
+            log(f"  skipped green-screen clip for '{query}'")
             continue
         avoid.add(vid_id)
         log(f"  video clip for '{query}': {h.get('tags', '')[:60]}")
