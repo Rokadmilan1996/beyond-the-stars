@@ -184,7 +184,10 @@ def _write_script(mode, history):
             "a star, a black hole, a galaxy or nebula, a space mission, an astronaut story, or a recent "
             "discovery. Pick something that makes people in the USA and UK say 'wow' (record-breaking "
             "sizes, extreme weather, strange worlds, famous NASA missions, mind-bending physics). "
-            "FIRST 2 SECONDS (most viewers decide here): scene 1 is ONE punchy statement of max 10 words that names the subject and its single most shocking TRUE fact, e.g. 'One day on Venus is longer than its whole year.'. A statement, not a question; no setup, no 'Did you know'. Scene 2 immediately opens a question that only the last scenes answer. SHORT TITLE: max 50 characters before #Shorts, starts with the subject's name or 'This', one strong verb, a clear curiosity gap, e.g. 'Venus Has a Day Longer Than Its Year #Shorts'. Then explain with vivid, real, "
+            "WHAT WORKS ON THIS CHANNEL (real data): bizarre EXTREME worlds and record sizes - a planet "
+            "made of diamond, diamond or methane rain, the biggest star compared to the Sun, Voyager "
+            "leaving the solar system. WHAT DOES LESS WELL: small Mars details (rover tubes, sunsets). "
+            "FIRST 2 SECONDS (most viewers decide here): scene 1 is ONE punchy statement of max 10 words that names the subject and its single most shocking TRUE fact, e.g. 'One day on Venus is longer than its whole year.'. A statement, not a question; no setup, no 'Did you know'. Scene 2 immediately opens a question that only the last scenes answer. SHORT TITLE: max 50 characters before #Shorts, starts with the subject's name or 'This', one strong verb, a clear curiosity gap. Best titles here: 'This Planet Is Made of Pure Diamond', 'It Really Rains Solid Diamonds Here', 'The Mind-Bending Size of the Largest Star'. Then explain with vivid, real, "
             "easy-to-picture comparisons (e.g. 'Earth would fit inside 1,300 times'). Last scene: a "
             "question for viewers, then 'Follow for more space!'"
         )
