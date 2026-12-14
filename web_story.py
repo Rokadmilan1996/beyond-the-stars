@@ -88,9 +88,22 @@ def _cover(src, dst, w=1080, h=1920):
     out.save(dst, "JPEG", quality=90)
 
 
+def _too_dark(path):
+    """True for an (almost) empty black picture - e.g. a clip that fades in from black.
+    Dark star fields are fine: they still have stars (some brightness variation)."""
+    from PIL import ImageStat
+    st = ImageStat.Stat(Image.open(path).convert("L").resize((64, 64)))
+    return st.mean[0] < 3 or (st.mean[0] < 10 and st.stddev[0] < 4)
+
+
 def _frame(video, dst):
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1", "-i", str(video),
-                    "-frames:v", "1", "-q:v", "2", str(dst)], check=True, timeout=60)
+    """Take a bright frame from the clip (some stock clips start black or fade in)."""
+    for t in ("2", "4", "1", "6", "0.5"):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", t, "-i", str(video),
+                        "-frames:v", "1", "-q:v", "2", str(dst)], check=True, timeout=60)
+        if Path(dst).exists() and Path(dst).stat().st_size > 0 and not _too_dark(dst):
+            return
+    raise RuntimeError("clip has no bright frame")
 
 
 def save_story_assets(data, work, out):
@@ -118,6 +131,8 @@ def save_story_assets(data, work, out):
                 src = raw
             elif img.exists():
                 src = img
+            if src and src != vid and _too_dark(src):
+                src = None                         # a black picture is not worth a page
             key = hashlib.md5(src.read_bytes()).hexdigest() if src else None
             if not src or key in seen or len(pages) >= MAX_PAGES:
                 if pages and text:                 # no new picture: keep the words, no repeat photo
