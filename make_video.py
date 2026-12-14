@@ -1212,6 +1212,12 @@ def build(mode):
     if _t and _t != meta["topic"]:
         history.append(_t)      # the title too, so the repeat check also sees its wording
     save_history(history)
+    if mode == "short":           # Google Web Story from the same pictures (never blocks the video)
+        try:
+            import web_story
+            web_story.save_story_assets(data, WORK, OUT)
+        except Exception as e:
+            log("  web story assets skipped:", e)
     log(f"DONE: {final} ({meta['seconds']} s)")
 
 
@@ -1416,6 +1422,11 @@ def upload():
     vid = resp["id"]
     log("Uploaded: https://youtu.be/" + vid)
     (OUT / "youtube_id.txt").write_text(vid)
+    try:                          # publish the Web Story only after the video is safely up
+        import web_story
+        web_story.publish_story(OUT, ROOT / "docs", vid)
+    except Exception as e:
+        log("  web story skipped:", e)
     thumb = OUT / "thumbnail.jpg"
     if thumb.exists():
         try:
