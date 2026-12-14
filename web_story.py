@@ -106,7 +106,8 @@ def save_story_assets(data, work, out):
             return
         title = re.sub(r"\s*#\w+", "", data.get("title", "")).strip()
         (out / "story.json").write_text(json.dumps(
-            {"title": title, "topic": data.get("topic", ""), "pages": pages},
+            {"title": title, "topic": data.get("topic", ""),
+             "question": (data.get("search_question") or "").strip()[:90], "pages": pages},
             indent=1, ensure_ascii=False))
         _log(f"assets saved ({len(pages)} pages)")
     except Exception as e:
@@ -149,6 +150,8 @@ def _page(pid, img_url, inner_layers, outlink=None):
 
 def render_story(story, base_url, video_id):
     title = html.escape(story["title"])
+    q = story.get("question") or ""
+    head_title = html.escape(f"{q} | {story['title']}" if q else story["title"])[:140]
     pages = story["pages"]
     imgs = [base_url + p["img"] for p in pages]
     video_url = f"https://www.youtube.com/watch?v={video_id}" if video_id else CHANNEL
@@ -184,7 +187,7 @@ def render_story(story, base_url, video_id):
             "<script async src=\"https://cdn.ampproject.org/v0.js\"></script>"
             "<script async custom-element=\"amp-story\" "
             "src=\"https://cdn.ampproject.org/v0/amp-story-1.0.js\"></script>"
-            f"<title>{title}</title><meta name=\"description\" content=\"{desc}\">"
+            f"<title>{head_title}</title><meta name=\"description\" content=\"{desc}\">"
             f"<link rel=\"canonical\" href=\"{canonical}\">"
             "<meta name=\"viewport\" content=\"width=device-width,minimum-scale=1,initial-scale=1\">"
             f"<script type=\"application/ld+json\">{ld}</script>"
@@ -238,6 +241,27 @@ def _write_sitemap(docs, items):
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
 
 
+def _dest(sdir, title):
+    slug = _slug(title)
+    dest, n = sdir / slug, 2
+    while dest.exists():
+        dest = sdir / f"{slug}-{n}"
+        n += 1
+    return dest
+
+
+def story_url(out, docs):
+    """URL the story will get (same rule as publish_story), or None if no story this time."""
+    try:
+        sj = Path(out) / "story.json"
+        if not sj.exists():
+            return None
+        title = json.loads(sj.read_text())["title"]
+        return SITE + f"stories/{_dest(Path(docs) / 'stories', title).name}/"
+    except Exception:
+        return None
+
+
 def publish_story(out, docs, video_id):
     """Called after a successful YouTube upload. Writes the story into docs/ and stages it
     with git, so the workflow's normal 'Used topic' commit publishes it."""
@@ -252,12 +276,7 @@ def publish_story(out, docs, video_id):
         sdir = docs / "stories"
         sdir.mkdir(parents=True, exist_ok=True)
         _logo(sdir / "logo.png")
-        slug = _slug(story["title"])
-        dest = sdir / slug
-        n = 2
-        while dest.exists():
-            dest = sdir / f"{slug}-{n}"
-            n += 1
+        dest = _dest(sdir, story["title"])
         dest.mkdir()
         for p in story["pages"]:
             shutil.copyfile(out / "story" / p["img"], dest / p["img"])

@@ -263,6 +263,7 @@ STRICT RULES
 - Title: gripping, curiosity-driven, max 70 characters, honest (no false claims){', end it with #Shorts' if mode == 'short' else ''}.
 - Description: 2-3 engaging sentences, a line "Sources: <2-3 real sources such as NASA or ESA pages on this topic>", a subscribe line, then 5 relevant hashtags.
 - Tags: 15 relevant search tags.
+- search_question: the exact question a curious person would type into Google about this topic (max 60 characters, e.g. 'Why does Venus spin backwards?').
 - THUMBNAIL: thumb_text = 2 to 4 gripping words in CAPITALS that are TRUE to the video (e.g. "IT RAINS DIAMONDS", "BIGGEST STAR EVER"). thumb_search = 2-4 words for the single most striking real NASA picture of this topic. thumb_prompt = one dramatic picture description of it.
 
 Return ONLY valid JSON in this exact shape:
@@ -270,6 +271,7 @@ Return ONLY valid JSON in this exact shape:
   "topic": "short unique topic name, e.g. 'jupiter great red spot'",
   "title": "...",
   "description": "...",
+  "search_question": "...",
   "tags": ["...", "..."],
   "thumb_text": "2-4 WORDS",
   "thumb_search": "...",
@@ -1194,6 +1196,15 @@ def build(mode):
     add_music(joined, final)
 
     description = data.get("description", "").strip()
+    if mode == "short":           # Google Web Story from the same pictures (never blocks the video)
+        try:
+            import web_story
+            web_story.save_story_assets(data, WORK, OUT)
+            url = web_story.story_url(OUT, ROOT / "docs")
+            if url:
+                description += f"\n\n📖 Read the picture story: {url}"
+        except Exception as e:
+            log("  web story assets skipped:", e)
     note = ("\n\nNarration is AI-assisted. Images: NASA (public domain; no endorsement by NASA is "
             "implied), Wikimedia Commons (free licences) and Pixabay.")
     if CREDITS:
@@ -1212,12 +1223,6 @@ def build(mode):
     if _t and _t != meta["topic"]:
         history.append(_t)      # the title too, so the repeat check also sees its wording
     save_history(history)
-    if mode == "short":           # Google Web Story from the same pictures (never blocks the video)
-        try:
-            import web_story
-            web_story.save_story_assets(data, WORK, OUT)
-        except Exception as e:
-            log("  web story assets skipped:", e)
     log(f"DONE: {final} ({meta['seconds']} s)")
 
 
