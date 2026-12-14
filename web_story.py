@@ -244,6 +244,36 @@ def _write_index(sdir):
     return items
 
 
+def _write_feed(sdir, items):
+    """RSS feed for Pinterest auto-publish (one Pin per story, newest first)."""
+    import email.utils as eu
+    entries = []
+    for date, slug, title in items[:50]:
+        try:
+            m = json.loads((sdir / slug / "story.json").read_text())
+        except Exception:
+            continue
+        url = SITE + f"stories/{slug}/"
+        img = url + "01.jpg"
+        text = (m.get("question") + " " if m.get("question") else "") + m["pages"][0]["text"]
+        try:
+            pub = eu.format_datetime(_dt.datetime.fromisoformat(date))
+        except Exception:
+            pub = eu.format_datetime(_dt.datetime.now(_dt.timezone.utc))
+        entries.append(
+            f"<item><title>{html.escape(title)}</title><link>{url}</link><guid>{url}</guid>"
+            f"<pubDate>{pub}</pubDate><description>{html.escape(text[:480])}</description>"
+            f'<enclosure url="{img}" type="image/jpeg" length="0"/>'
+            f'<media:content url="{img}" medium="image" type="image/jpeg"/></item>')
+    (sdir / "feed.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>'
+        f"<title>Beyond The Stars - Space Stories</title><link>{SITE}stories/</link>"
+        "<description>Visual space stories: strange planets, giant stars and "
+        "mind-blowing facts about the universe.</description><language>en</language>"
+        + "".join(entries) + "</channel></rss>\n")
+
+
 def _write_sitemap(docs, items):
     today = _dt.date.today().isoformat()
     urls = [(SITE, today), (SITE + "stories/", today)]
@@ -298,6 +328,7 @@ def publish_story(out, docs, video_id):
         (dest / "story.json").write_text(json.dumps(story, indent=1, ensure_ascii=False))
         items = _write_index(sdir)
         _write_sitemap(docs, items)
+        _write_feed(sdir, items)
         subprocess.run(["git", "add", str(sdir), str(docs / "sitemap.xml")], check=False,
                        timeout=60)
         _log("published:", base)
