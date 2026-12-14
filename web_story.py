@@ -202,6 +202,7 @@ def render_story(story, base_url, video_id):
             f"<title>{head_title}</title><meta name=\"description\" content=\"{desc}\">"
             f"<link rel=\"canonical\" href=\"{canonical}\">"
             "<meta name=\"viewport\" content=\"width=device-width,minimum-scale=1,initial-scale=1\">"
+            "<meta name=\"robots\" content=\"max-image-preview:large\">"
             f"<script type=\"application/ld+json\">{ld}</script>"
             f"{AMP_BOILERPLATE}<style amp-custom>{CSS}</style></head><body>"
             f"<amp-story standalone title=\"{title}\" publisher=\"{PUBLISHER}\" "
