@@ -47,6 +47,7 @@ amp-story-page{background:#05081a}
 .end{align-content:center;text-align:center;padding:0 28px}
 .end h2{font-size:28px;line-height:1.2;margin:0 0 14px}
 .end p{font-size:18px;line-height:1.4;margin:0;opacity:.9}
+.qs{list-style:none;padding:0;margin:0;text-align:left}.qs li{font-size:19px;line-height:1.35;margin:0 0 12px;padding-left:22px;position:relative}.qs li:before{content:"?";position:absolute;left:0;color:#ffd666;font-weight:800}
 """.strip()
 
 
@@ -107,7 +108,10 @@ def save_story_assets(data, work, out):
         title = re.sub(r"\s*#\w+", "", data.get("title", "")).strip()
         (out / "story.json").write_text(json.dumps(
             {"title": title, "topic": data.get("topic", ""),
-             "question": (data.get("search_question") or "").strip()[:90], "pages": pages},
+             "question": (data.get("search_question") or "").strip()[:90],
+             "related": [str(q).strip()[:90] for q in (data.get("related_questions") or [])
+                         if str(q).strip()][:3],
+             "pages": pages},
             indent=1, ensure_ascii=False))
         _log(f"assets saved ({len(pages)} pages)")
     except Exception as e:
@@ -166,6 +170,13 @@ def render_story(story, base_url, video_id):
         out.append(_page(f"p{n}", imgs[n - 1],
                          '<amp-story-grid-layer template="vertical" class="txt">'
                          f'<p>{html.escape(p["text"])}</p></amp-story-grid-layer>'))
+    qs = [q for q in [story.get("question")] + story.get("related", []) if q]
+    if qs:
+        items = "".join(f"<li>{html.escape(q)}</li>" for q in qs[:4])
+        out.append(_page("answers", imgs[len(imgs) // 2],
+                         '<amp-story-grid-layer template="vertical" class="end">'
+                         f'<h2>This story answers</h2><ul class="qs">{items}</ul>'
+                         '</amp-story-grid-layer>'))
     out.append(_page("picks", imgs[-1],
                      '<amp-story-grid-layer template="vertical" class="end">'
                      '<h2>See it yourself</h2><p>A small beginner telescope shows the Moon\'s '
@@ -176,7 +187,8 @@ def render_story(story, base_url, video_id):
                      f'<h2>Watch the full video</h2><p>{title}</p></amp-story-grid-layer>',
                      outlink=(video_url, "Watch on YouTube")))
     canonical = base_url
-    desc = html.escape(pages[0]["text"][:150])
+    extra = " ".join(story.get("related", [])[:2])
+    desc = html.escape((pages[0]["text"] + (" " + extra if extra else ""))[:158])
     ld = json.dumps({"@context": "https://schema.org", "@type": "Article", "headline": story["title"],
                      "image": [imgs[0]], "datePublished": story.get("date", ""),
                      "publisher": {"@type": "Organization", "name": PUBLISHER,

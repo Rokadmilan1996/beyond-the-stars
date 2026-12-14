@@ -264,6 +264,7 @@ STRICT RULES
 - Description: 2-3 engaging sentences, a line "Sources: <2-3 real sources such as NASA or ESA pages on this topic>", a subscribe line, then 5 relevant hashtags.
 - Tags: 15 relevant search tags.
 - search_question: the exact question a curious person would type into Google about this topic (max 60 characters, e.g. 'Why does Venus spin backwards?').
+- related_questions: 2-3 other short questions people search that THIS script really answers (each max 60 characters).
 - THUMBNAIL: thumb_text = 2 to 4 gripping words in CAPITALS that are TRUE to the video (e.g. "IT RAINS DIAMONDS", "BIGGEST STAR EVER"). thumb_search = 2-4 words for the single most striking real NASA picture of this topic. thumb_prompt = one dramatic picture description of it.
 
 Return ONLY valid JSON in this exact shape:
@@ -272,6 +273,7 @@ Return ONLY valid JSON in this exact shape:
   "title": "...",
   "description": "...",
   "search_question": "...",
+  "related_questions": ["...", "..."],
   "tags": ["...", "..."],
   "thumb_text": "2-4 WORDS",
   "thumb_search": "...",
