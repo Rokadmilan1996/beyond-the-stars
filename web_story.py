@@ -8,6 +8,7 @@ build step : save_story_assets(data, work, out)   -> output/story/NN.jpg + outpu
 upload step: publish_story(out, docs, video_id)   -> docs/stories/<slug>/ + index + sitemap
 """
 import datetime as _dt
+import hashlib
 import html
 import json
 import re
@@ -15,7 +16,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageFilter, ImageDraw, ImageFont
 
 SITE = "https://rokadmilan1996.github.io/beyond-the-stars/"
 CHANNEL = "https://www.youtube.com/@TheBeyondtheStars"
@@ -38,6 +39,7 @@ AMP_BOILERPLATE = (
 CSS = """
 amp-story{font-family:'Helvetica Neue',Arial,sans-serif;color:#fff}
 amp-story-page{background:#05081a}
+.space{background:radial-gradient(ellipse at 30% 20%,#2a2f7a 0%,#0b0f33 45%,#03040f 100%)}
 .shade{background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.35) 45%,rgba(0,0,0,0) 70%)}
 .txt{align-content:end;padding:0 24px 72px}
 .txt p{font-size:23px;line-height:1.35;font-weight:600;margin:0;text-shadow:0 2px 6px rgba(0,0,0,.7)}
@@ -55,23 +57,40 @@ def _log(*a):
     print("  [web story]", *a, flush=True)
 
 
-def _cover(src, dst, w=720, h=1280):
-    """Crop/resize a picture to a 9:16 story image (JPEG)."""
+def _cover(src, dst, w=1080, h=1920):
+    """Make a sharp 9:16 story picture (1080x1920). Photos that fit are filled edge to edge;
+    very wide or tall pictures are shown whole over a dark blurred copy of themselves."""
     im = Image.open(src).convert("RGB")
     sw, sh = im.size
     target = w / h
     if sw / sh > target:
-        nw = int(sh * target)
-        im = im.crop(((sw - nw) // 2, 0, (sw - nw) // 2 + nw, sh))
+        kept = (sh * target) / sw
     else:
-        nh = int(sw / target)
-        im = im.crop((0, (sh - nh) // 2, sw, (sh - nh) // 2 + nh))
-    im.resize((w, h), Image.LANCZOS).save(dst, "JPEG", quality=80, optimize=True)
+        kept = (sw / target) / sh
+    if kept >= 0.30:                       # most photos: fill the whole screen
+        if sw / sh > target:
+            nw = int(sh * target)
+            im = im.crop(((sw - nw) // 2, 0, (sw - nw) // 2 + nw, sh))
+        else:
+            nh = int(sw / target)
+            im = im.crop((0, (sh - nh) // 2, sw, (sh - nh) // 2 + nh))
+        out = im.resize((w, h), Image.LANCZOS)
+    else:
+        sc = max(w / sw, h / sh)
+        bg = im.resize((max(w, round(sw * sc)), max(h, round(sh * sc))), Image.LANCZOS)
+        l, t = (bg.width - w) // 2, (bg.height - h) // 2
+        bg = bg.crop((l, t, l + w, t + h)).filter(ImageFilter.GaussianBlur(40))
+        out = Image.blend(bg, Image.new("RGB", (w, h), (0, 0, 0)), 0.5)
+        sc = min(w / sw, h * 0.62 / sh)
+        fg = im.resize((round(sw * sc), round(sh * sc)), Image.LANCZOS)
+        out.paste(fg, ((w - fg.width) // 2, int(h * 0.30 - fg.height / 2) if fg.height < h * 0.6 else int(h * 0.04)))
+    out = out.filter(ImageFilter.UnsharpMask(radius=1.5, percent=50, threshold=2))
+    out.save(dst, "JPEG", quality=90)
 
 
 def _frame(video, dst):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1", "-i", str(video),
-                    "-frames:v", "1", str(dst)], check=True, timeout=60)
+                    "-frames:v", "1", "-q:v", "2", str(dst)], check=True, timeout=60)
 
 
 def save_story_assets(data, work, out):
@@ -82,26 +101,38 @@ def save_story_assets(data, work, out):
         if sdir.exists():
             shutil.rmtree(sdir)
         sdir.mkdir(parents=True)
-        pages, last = [], None
-        for i, sc in enumerate(data.get("scenes", [])[:MAX_PAGES]):
-            img, vid = work / f"img{i:03d}.jpg", work / f"vid{i:03d}.mp4"
+        pages, seen = [], set()
+        for i, sc in enumerate(data.get("scenes", [])):
+            text = (sc.get("text") or "").strip()
+            raw, img, vid = (work / f"raw{i:03d}.jpg", work / f"img{i:03d}.jpg",
+                             work / f"vid{i:03d}.mp4")
             src = None
-            if img.exists():
-                src = img
-            elif vid.exists():
+            if vid.exists():                       # a moving clip was used in this scene
                 tmp = work / f"storyframe{i:03d}.jpg"
                 try:
                     _frame(vid, tmp)
                     src = tmp
                 except Exception:
                     src = None
-            src = src or last
-            if not src:
+            elif raw.exists():                     # the original full-size photo (sharpest)
+                src = raw
+            elif img.exists():
+                src = img
+            key = hashlib.md5(src.read_bytes()).hexdigest() if src else None
+            if not src or key in seen or len(pages) >= MAX_PAGES:
+                if pages and text:                 # no new picture: keep the words, no repeat photo
+                    pages[-1]["text"] = (pages[-1]["text"] + " " + text).strip()
                 continue
+            seen.add(key)
             name = f"{len(pages) + 1:02d}.jpg"
-            _cover(src, sdir / name)
-            last = src
-            pages.append({"img": name, "text": (sc.get("text") or "").strip()})
+            try:
+                _cover(src, sdir / name)
+            except Exception as e:
+                _log("picture skipped:", e)
+                if pages and text:
+                    pages[-1]["text"] = (pages[-1]["text"] + " " + text).strip()
+                continue
+            pages.append({"img": name, "text": text})
         if len(pages) < 4:
             _log("too few pictures, no story this time")
             return
@@ -145,11 +176,13 @@ def _page(pid, img_url, inner_layers, outlink=None):
         href, label = outlink
         link = (f'<amp-story-page-outlink layout="nodisplay"><a href="{html.escape(href)}">'
                 f'{html.escape(label)}</a></amp-story-page-outlink>')
-    return (f'<amp-story-page id="{pid}">'
-            f'<amp-story-grid-layer template="fill"><amp-img src="{img_url}" width="720" '
-            f'height="1280" layout="fill" alt=""></amp-img></amp-story-grid-layer>'
-            f'<amp-story-grid-layer template="fill" class="shade"></amp-story-grid-layer>'
-            f'{inner_layers}{link}</amp-story-page>')
+    if img_url:
+        bg = (f'<amp-story-grid-layer template="fill"><amp-img src="{img_url}" width="1080" '
+              f'height="1920" layout="fill" alt=""></amp-img></amp-story-grid-layer>'
+              f'<amp-story-grid-layer template="fill" class="shade"></amp-story-grid-layer>')
+    else:
+        bg = '<amp-story-grid-layer template="fill" class="space"></amp-story-grid-layer>'
+    return f'<amp-story-page id="{pid}">{bg}{inner_layers}{link}</amp-story-page>'
 
 
 def render_story(story, base_url, video_id):
@@ -173,16 +206,16 @@ def render_story(story, base_url, video_id):
     qs = [q for q in [story.get("question")] + story.get("related", []) if q]
     if qs:
         items = "".join(f"<li>{html.escape(q)}</li>" for q in qs[:4])
-        out.append(_page("answers", imgs[len(imgs) // 2],
+        out.append(_page("answers", None,
                          '<amp-story-grid-layer template="vertical" class="end">'
                          f'<h2>This story answers</h2><ul class="qs">{items}</ul>'
                          '</amp-story-grid-layer>'))
-    out.append(_page("picks", imgs[-1],
+    out.append(_page("picks", None,
                      '<amp-story-grid-layer template="vertical" class="end">'
                      '<h2>See it yourself</h2><p>A small beginner telescope shows the Moon\'s '
                      'craters and Jupiter\'s moons from your backyard.</p></amp-story-grid-layer>',
                      outlink=(PICKS_LINK, "See our telescope picks")))
-    out.append(_page("watch", imgs[0],
+    out.append(_page("watch", None,
                      '<amp-story-grid-layer template="vertical" class="end">'
                      f'<h2>Watch the full video</h2><p>{title}</p></amp-story-grid-layer>',
                      outlink=(video_url, "Watch on YouTube")))
