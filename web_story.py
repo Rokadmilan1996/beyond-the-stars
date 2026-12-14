@@ -224,7 +224,7 @@ def _write_index(sdir):
         "a.b{color:#ffd666}</style></head><body><h1>🚀 Space Stories</h1>"
         f"<p class=\"s\">From <a class=\"b\" href=\"{CHANNEL}\">Beyond The Stars</a> · "
         f"<a class=\"b\" href=\"{SITE}\">our space picks</a></p>"
-        f"<div class=\"g\">{cards}</div></body></html>")
+        (f"<div class=\"g\">{cards}</div>" if cards else "<p class=\"s\">The first story arrives with the next Short. Check back soon!</p>") + "</body></html>")
     return items
 
 
