@@ -212,6 +212,13 @@ def _write_script(mode, history):
             "WHAT WORKS ON THIS CHANNEL (real data): bizarre EXTREME worlds and record sizes - a planet "
             "made of diamond, diamond or methane rain, the biggest star compared to the Sun, Voyager "
             "leaving the solar system. WHAT DOES LESS WELL: small Mars details (rover tubes, sunsets). "
+            "WHAT VIEWERS SEARCH NOW (YouTube Research, Dec 2026): the most terrifying planets, the "
+            "biggest planet / biggest black hole, the darkest planet, the weirdest stars, the rarest "
+            "things in the universe, universe size comparisons, a possible new planet in our solar "
+            "system (Planet Nine - clearly a hypothesis), what came before the Big Bang (clearly "
+            "theories), and simple 'why' questions about Earth and space ('why doesn't the ocean "
+            "drain into the Earth?'). Good angles: a record holder, a size comparison, or a 'why' "
+            "question answered simply. "
             "FIRST 2 SECONDS (most viewers decide here): scene 1 is ONE punchy statement of max 10 words that names the subject and its single most shocking TRUE fact, e.g. 'One day on Venus is longer than its whole year.'. A statement, not a question; no setup, no 'Did you know'. Scene 2 immediately opens a question that only the last scenes answer. SHORT TITLE: max 50 characters before #Shorts, starts with the subject's name or 'This', one strong verb, a clear curiosity gap. Best titles here: 'This Planet Is Made of Pure Diamond', 'It Really Rains Solid Diamonds Here', 'The Mind-Bending Size of the Largest Star'. Then explain with vivid, real, "
             "easy-to-picture comparisons (e.g. 'Earth would fit inside 1,300 times'). Last scene: a "
             "question for viewers, then 'Follow for more space!'"
@@ -219,7 +226,10 @@ def _write_script(mode, history):
     else:
         task = (
             "Write ONE long YouTube video (about 8 minutes) as a countdown list, for example "
-            "'10 Strangest Planets Ever Discovered' or '12 Mind-Blowing Facts About Black Holes'. "
+            "'10 Strangest Planets Ever Discovered', '12 Mind-Blowing Facts About Black Holes', "
+            "'10 Most Terrifying Planets Ever Discovered', '10 Biggest Black Holes in the Universe', "
+            "'10 Weirdest Stars in the Universe' or '10 Rarest Things in the Universe' (these themes "
+            "are what viewers search for now; real science only, theories clearly called theories). "
             "Strong hook, short intro, then each item (name + 3-4 scenes with real facts and vivid "
             "comparisons), then an outro asking viewers to subscribe and comment."
         )
