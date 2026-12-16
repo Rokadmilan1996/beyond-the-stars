@@ -223,7 +223,7 @@ def _write_script(mode, history):
             "use 'May', 'Might', 'Could' or a question, e.g. 'A Giant Planet May Hide Beyond Pluto'. "
             "FIRST 2 SECONDS (most viewers decide here): scene 1 is ONE punchy statement of max 10 words that names the subject and its single most shocking TRUE fact, e.g. 'One day on Venus is longer than its whole year.'. A statement, not a question; no setup, no 'Did you know'. Scene 2 immediately opens a question that only the last scenes answer. SHORT TITLE: max 50 characters before #Shorts, starts with the subject's name or 'This', one strong verb, a clear curiosity gap. Best titles here: 'This Planet Is Made of Pure Diamond', 'It Really Rains Solid Diamonds Here', 'The Mind-Bending Size of the Largest Star'. Then explain with vivid, real, "
             "easy-to-picture comparisons (e.g. 'Earth would fit inside 1,300 times'). Last scene: a "
-            "question for viewers, then 'Follow for more space!'"
+            "question for viewers, then 'Subscribe for more space!'"
         )
     else:
         task = (
@@ -258,7 +258,7 @@ RETENTION (very important - viewers swipe away within 2 seconds)
 - Scene 1: open with the single most surprising TRUE detail or a direct question, right in the middle of the story. Never start with "Did you know", "Hey guys", "In this video", "Welcome" or the channel name.
 - Open a curiosity loop early (for example "but the strangest part came later") and pay it off near the end, so people keep watching.
 - Every scene must add a new surprising fact. No filler, no repeating, no slow introductions.
-- Final scene: one short, specific question viewers can answer in one or two words (for example "Aliens, weather or human error?" or "Would you touch it - yes or no?"), then the follow line. Keep the final scene under 20 words.
+- Final scene: one short, specific question viewers can answer in one or two words (for example "Aliens, weather or human error?" or "Would you touch it - yes or no?"), then the subscribe line (these videos are on YouTube: say 'Subscribe', never 'Follow'). Keep the final scene under 20 words.
 - Choose topics people already search for and talk about (famous names, places, creatures, events) and tell them from a fresh angle.
 - Title: put the most famous name or keyword in it (what people would type in search) plus a curiosity gap - still 100% honest.
 
@@ -1131,6 +1131,20 @@ def scene_clip(img, caps, audio, dst, W, H, idx, dur):
 
 
 
+def _subscribe_line(data):
+    """Videos go to YouTube, so the closing line must say 'subscribe', not 'follow'."""
+    subs = [(r"\bfollow us\b", "subscribe"), (r"\bfollow the channel\b", "subscribe to the channel"),
+            (r"\bfollow (?=for|along|now)", "subscribe ")]
+    for sc in data.get("scenes", []) if isinstance(data, dict) else []:
+        if isinstance(sc, dict) and isinstance(sc.get("text"), str):
+            t = sc["text"]
+            for a, b in subs:
+                t = re.sub(a, lambda m, b=b: b[0].upper() + b[1:] if m.group(0)[0] == "F" else b,
+                           t, flags=re.I)
+            sc["text"] = t
+    return data
+
+
 def build(mode):
     p = PROFILES[mode]
     W, H = p["W"], p["H"]
@@ -1142,6 +1156,7 @@ def build(mode):
     history = load_history()
     log("Writing script with Gemini...")
     data = fake_script(mode) if TEST_MODE else write_script(mode, history)
+    data = _subscribe_line(data)
     log("Topic:", data.get("topic"), "| scenes:", len(data["scenes"]))
 
     base_seed = random.randint(1, 10_000_000)
