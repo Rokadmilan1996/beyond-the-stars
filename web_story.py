@@ -22,6 +22,7 @@ SITE = "https://rokadmilan1996.github.io/beyond-the-stars/"
 CHANNEL = "https://www.youtube.com/@TheBeyondtheStars"
 PUBLISHER = "Beyond The Stars"
 PICKS_LINK = SITE + "#telescope"
+INDEXNOW_KEY = "1b0303b2a57aa392fb20239fac7f3ee0"   # public key; the same text is in docs/<key>.txt
 MAX_PAGES = 10
 
 AMP_BOILERPLATE = (
@@ -353,6 +354,25 @@ def story_url(out, docs):
         return None
 
 
+def _indexnow(urls):
+    """Tell Bing (and other IndexNow search engines) about new pages right away.
+    Google has no such free API for normal pages; it finds new stories via sitemap.xml."""
+    import urllib.request
+    body = json.dumps({
+        "host": "rokadmilan1996.github.io",
+        "key": INDEXNOW_KEY,
+        "keyLocation": SITE + INDEXNOW_KEY + ".txt",
+        "urlList": urls,
+    }).encode()
+    req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
+                                 headers={"Content-Type": "application/json; charset=utf-8"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            _log("IndexNow:", r.status)
+    except Exception as e:
+        _log("IndexNow skipped:", e)
+
+
 def publish_story(out, docs, video_id):
     """Called after a successful YouTube upload. Writes the story into docs/ and stages it
     with git, so the workflow's normal 'Used topic' commit publishes it."""
@@ -380,5 +400,6 @@ def publish_story(out, docs, video_id):
         subprocess.run(["git", "add", str(sdir), str(docs / "sitemap.xml")], check=False,
                        timeout=60)
         _log("published:", base)
+        _indexnow([base, SITE + "stories/", SITE + "sitemap.xml"])
     except Exception as e:
         _log("skipped:", e)
