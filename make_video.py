@@ -200,11 +200,27 @@ def _repeat_of(data, history):
     return None
 
 
+SHORT_AREAS = [
+    "a moon of Jupiter, Saturn, Uranus or Neptune", "a comet or an asteroid", "a meteorite that fell on Earth",
+    "a specific named exoplanet", "a specific named star (not the Sun)", "a nebula", "a galaxy or galaxy collision",
+    "a space probe or rover mission", "a moment from astronaut history", "the Sun and solar storms",
+    "a strange fact about Mercury, Venus or Mars", "a strange fact about Jupiter, Saturn, Uranus or Neptune",
+    "dwarf planets and the Kuiper belt", "a space telescope discovery (Hubble, Webb, Chandra)",
+    "a sky event you can see from Earth (eclipse, meteor shower, aurora)", "the Moon",
+    "neutron stars, pulsars or magnetars", "a black hole (not TON 618)", "life on the International Space Station",
+]
+
+
 def _write_script(mode, history):
     p = PROFILES[mode]
     used = ", ".join(history[-300:]) or "none yet"
+    # A different area of space each time, so the bot does not keep circling the same few
+    # famous objects (repeats + fact-check failures on 16 Dec).
+    area = random.choice(SHORT_AREAS)
     if mode == "short":
         task = (
+            f"THIS TIME THE TOPIC MUST BE ABOUT: {area}. Pick a specific, lesser-known but real "
+            "example in that area that is NOT in the already-used list. "
             "Write ONE YouTube Short about ONE fascinating, TRUE topic about space: a planet or moon, "
             "a star, a black hole, a galaxy or nebula, a space mission, an astronaut story, or a recent "
             "discovery. Pick something that makes people in the USA and UK say 'wow' (record-breaking "
