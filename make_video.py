@@ -87,7 +87,7 @@ def log(*a):
 
 
 def run(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=900)
     if r.returncode != 0:
         print(r.stderr[-3000:])
         raise RuntimeError("command failed: " + " ".join(cmd[:4]))
@@ -450,6 +450,9 @@ def fake_script(mode):
                             f"than our whole planet.", "search": "Jupiter Great Red Spot",
                     "image_prompt": "Jupiter storm"} for i in range(n)],
     }
+
+
+GEMINI_IMAGE_OFF = False   # set to True after a "no quota" answer, so we stop asking
 
 
 def gemini_image(full, path, ratio):
@@ -1516,6 +1519,7 @@ def add_music(joined, final):
          "[v][md]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]",
          "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", str(final)])
+    log("  music added")
 
 
 # ----------------------------------------------------------------- 5. youtube
