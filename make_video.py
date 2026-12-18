@@ -243,6 +243,7 @@ def _write_script(mode, history):
         )
     else:
         task = (
+            "PROVEN TOPICS (these got the most views on this channel as Shorts - use at least 2 of them as items, with new facts): the mind-bending size of the largest known stars and the universe, planets made of exotic materials, diamond rain inside Uranus and Neptune, methane rain and lakes on Saturn's moon Titan, Voyager 1 leaving the solar system. "
             "Write ONE long YouTube video (about 8 minutes) as a countdown list, for example "
             "'10 Strangest Planets Ever Discovered', '12 Mind-Blowing Facts About Black Holes', "
             "'10 Most Terrifying Planets Ever Discovered', '10 Biggest Black Holes in the Universe', "
@@ -275,6 +276,7 @@ RETENTION (very important - viewers swipe away within 2 seconds)
 - Open a curiosity loop early (for example "but the strangest part came later") and pay it off near the end, so people keep watching.
 - Every scene must add a new surprising fact. No filler, no repeating, no slow introductions.
 - Final scene: one short, specific question viewers can answer in one or two words (for example "Aliens, weather or human error?" or "Would you touch it - yes or no?"), then the subscribe line (these videos are on YouTube: say 'Subscribe', never 'Follow'). Keep the final scene under 20 words.
+- LOOP (Shorts): after the subscribe line, end with 3-7 words that lead straight back into scene 1's first sentence (e.g. scene 1 opens 'This frog breaks its own bones' and the video ends '...because this frog...'), so the replay feels seamless and people watch twice. Never say 'watch again'.
 - Choose topics people already search for and talk about (famous names, places, creatures, events) and tell them from a fresh angle.
 - Title: put the most famous name or keyword in it (what people would type in search) plus a curiosity gap - still 100% honest.
 
