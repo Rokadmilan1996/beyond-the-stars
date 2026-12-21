@@ -411,6 +411,7 @@ Check this narration and title. Report a problem ONLY if you are confident it is
 Do not report claims that are correctly marked as hypotheses or estimates ("about", "scientists think").
 Do not report rounding ("about 1,300 Earths") as a problem.
 Do not report a problem if the text already says the correct thing.
+Ignore the friendly closing line (a holiday greeting such as "Merry Christmas!" or "Happy New Year!", a question to viewers, "Subscribe"): it is not a factual claim and is never a problem.
 Always MAJOR: a hoax, myth or debunked story told as if it really happened; a wrong place or country;
 a wrong person; anything that is "actually" different from what the narration says.
 
