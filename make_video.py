@@ -252,9 +252,9 @@ def _write_script(mode, history):
             "question answered simply. If the topic is a hypothesis or not yet confirmed (Planet Nine, "
             "what came before the Big Bang, possible alien life), the TITLE and scene 1 must say so - "
             "use 'May', 'Might', 'Could' or a question, e.g. 'A Giant Planet May Hide Beyond Pluto'. "
-            "FIRST 2 SECONDS (most viewers decide here): scene 1 is ONE punchy statement of max 10 words that names the subject and its single most shocking TRUE fact, e.g. 'One day on Venus is longer than its whole year.'. A statement, not a question; no setup, no 'Did you know'. Scene 2 immediately opens a question that only the last scenes answer. SHORT TITLE: max 50 characters before #Shorts, starts with the subject's name or 'This', one strong verb, a clear curiosity gap. Best titles here: 'This Planet Is Made of Pure Diamond', 'It Really Rains Solid Diamonds Here', 'The Mind-Bending Size of the Largest Star'. Then explain with vivid, real, "
+            "FIRST 2 SECONDS (most viewers decide here): scene 1 is ONE punchy statement of max 10 words that names the subject and its single most shocking TRUE fact, e.g. 'One day on Venus is longer than its whole year.'. A statement, not a question; no setup, no 'Did you know'. The first 2 seconds must show the subject on screen already, not a title card. Scene 2 immediately opens a question that only the last scenes answer. SHORT TITLE: max 50 characters before #Shorts, starts with the subject's name or 'This', one strong verb, a clear curiosity gap that the video itself answers, with the most searched keyword in it (what people type into search); it must not repeat the thumbnail text word for word. Best titles here: 'This Planet Is Made of Pure Diamond', 'It Really Rains Solid Diamonds Here', 'The Mind-Bending Size of the Largest Star'. Then explain with vivid, real, "
             "easy-to-picture comparisons (e.g. 'Earth would fit inside 1,300 times'). Last scene: a "
-            "question for viewers, then 'Subscribe for more space!'"
+            "question for viewers, then a teaser for the next space mystery or a part 2 (e.g. 'Next time: the star that should not exist'), then 'Subscribe for more space!'"
         )
     else:
         task = (
