@@ -1,0 +1,41 @@
+{
+ "title": "When Apollo 11's Computer Crashed Minutes Before Landing",
+ "topic": "apollo 11 navigation computer alarm",
+ "question": "what was the apollo 11 1202 alarm",
+ "related": [
+  "how did the apollo computer work",
+  "who saved apollo 11 during landing"
+ ],
+ "pages": [
+  {
+   "img": "01.jpg",
+   "text": "Apollo 11's computer flashed terrifying overload alarms just minutes before landing."
+  },
+  {
+   "img": "02.jpg",
+   "text": "Code 1202 meant the processor was overwhelmed with useless radar data."
+  },
+  {
+   "img": "03.jpg",
+   "text": "Neil Armstrong and Buzz Aldrin were staring at a blinding field of boulders below."
+  },
+  {
+   "img": "04.jpg",
+   "text": "Abort protocols required an instant return to orbit if the system failed completely. A brilliant 24-year-old software engineer named Margaret Hamilton had designed a genius fix."
+  },
+  {
+   "img": "05.jpg",
+   "text": "Her code automatically dropped low-priority tasks to focus entirely on landing thrusters."
+  },
+  {
+   "img": "06.jpg",
+   "text": "Mission control in Houston trusted the system and shouted a single word: Go."
+  },
+  {
+   "img": "07.jpg",
+   "text": "Happy New Year! Would you have trusted the computer - yes or no? Subscribe for more space!"
+  }
+ ],
+ "date": "2026-12-29T21:34:31+00:00",
+ "video_id": "IWZce9atsmo"
+}
